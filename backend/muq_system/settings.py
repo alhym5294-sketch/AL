@@ -236,3 +236,15 @@ if not DEBUG:
 EMAIL_BACKEND = os.environ.get(
     'EMAIL_BACKEND', 'django.core.mail.backends.console.EmailBackend'
 )
+
+# --- Warm up monitoring models on startup (production) ----------------------
+# Preload YOLO models in background to avoid 502 timeouts on first predict request
+if not DEBUG:
+    import threading
+    def _warm_monitoring_models():
+        try:
+            from monitoring.pretrained_models import warm_models_async
+            warm_models_async()
+        except Exception:
+            pass  # Ignore errors during warmup
+    threading.Thread(target=_warm_monitoring_models, daemon=True).start()

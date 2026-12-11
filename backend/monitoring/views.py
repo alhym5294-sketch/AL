@@ -616,8 +616,17 @@ def monitoring_health(request):
 @throttle_classes([MonitoringRateThrottle])
 def predict_image(request):
     """Predict using pre-trained YOLO model - handles both images and videos"""
-    from .pretrained_models import predict_from_image_file
+    from .pretrained_models import predict_from_image_file, model_health
     from django.core.files.uploadedfile import InMemoryUploadedFile
+
+    # Check if model is ready before processing
+    health = model_health()
+    model_type = request.data.get('model_type', 'exam')
+    if model_type in health and not health[model_type].get('ready', False):
+        return Response({
+            'error': 'Model not ready yet. Models are loading in the background. Please try again in a few seconds.',
+            'health': health
+        }, status=status.HTTP_503_SERVICE_UNAVAILABLE)
 
     if 'image' not in request.FILES:
         return Response({'error': 'No image file provided'}, status=status.HTTP_400_BAD_REQUEST)

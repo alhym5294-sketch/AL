@@ -1050,6 +1050,15 @@
 
         // Initialize when DOM is ready
         document.addEventListener('DOMContentLoaded', function() {
+            // Check authentication
+            const accessToken = localStorage.getItem('accessToken');
+            const currentUser = localStorage.getItem('currentUser');
+            if (!accessToken || !currentUser) {
+                // Redirect to login if not authenticated
+                window.location.href = 'login.html?next=monitoring-system.html';
+                return;
+            }
+
             // Training Modal
             trainingModal = document.getElementById('trainingModal');
             progressFill = document.getElementById('progressFill');
@@ -1364,6 +1373,20 @@
                                 method: 'POST',
                                 body: formData,
                             });
+
+                            if (response.status === 503) {
+                                // Model not ready - show message and retry
+                                const errorData = await response.json().catch(() => ({}));
+                                console.warn('Model loading:', errorData.error || 'Models are loading');
+                                // Don't spam alerts - only show once every 30 seconds
+                                const now = Date.now();
+                                if (!window.lastModelLoadingAlert || now - window.lastModelLoadingAlert > 30000) {
+                                    addAlert('⏳ جاري تحميل نماذج الذكاء الاصطناعي... يرجى الانتظار');
+                                    window.lastModelLoadingAlert = now;
+                                }
+                                predictInFlight = false;
+                                return;
+                            }
 
                             if (response.ok) {
                                 const result = await response.json();
