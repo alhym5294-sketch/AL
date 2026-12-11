@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تسجيل الوجه - نظام MUQ</title>
+    <meta http-equiv="refresh" content="0; url=face-registration-new.html">
+    <script>
+        // صفحة قديمة — نظام التسجيل اليدوي بالصور لم يعد مستخدماً.
+        // نحوّل إلى بوابة التسجيل الذكية مع الحفاظ على الهدف من localStorage.
+        (function () {
+            var params = '';
+            try {
+                var target = JSON.parse(localStorage.getItem('staffRegistrationTarget') || 'null');
+                if (target && target.id && target.type) {
+                    params = '?type=' + encodeURIComponent(target.type) + '&id=' + encodeURIComponent(target.id);
+                }
+            } catch (e) {}
+            window.location.replace('face-registration-new.html' + params);
+        })();
+    </script>
+</head>
+<body>
+    <p style="font-family: Tahoma, sans-serif; text-align: center; margin-top: 40px; direction: rtl;">
+        جارٍ فتح بوابة تسجيل الوجه الذكي...
+        <a href="face-registration-new.html">اضغط هنا إذا لم يتم التحويل</a>
+    </p>
+</body>
+</html>

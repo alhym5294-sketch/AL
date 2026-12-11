@@ -1,0 +1,31 @@
+# Core Django
+Django==5.1.1
+djangorestframework==3.15.2
+django-cors-headers==4.4.0
+djangorestframework-simplejwt==5.3.1
+
+# Database
+psycopg2-binary>=2.9.10
+
+# Security
+django-password-validators==1.7.0
+
+# Deployment
+gunicorn==21.2.0
+whitenoise==6.6.0
+python-dotenv==1.0.0
+
+# Face engine (server-side InsightFace)
+insightface>=0.7.3
+onnxruntime>=1.24.3
+
+# ML/AI - YOLO monitoring + image processing
+ultralytics>=8.4.0
+torch>=2.12.0
+torchvision>=0.27.0
+numpy>=1.26.4
+Pillow>=10.4.0
+opencv-python>=4.9.0
+
+# Training pipeline uses ultralytics only — no tensorflow needed.
+# (boto3 removed: no S3/storage code exists in the project.)

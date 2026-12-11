@@ -1,0 +1,71 @@
+# Backend (Python/Django)
+backend/__pycache__/
+backend/*.py[cod]
+backend/*.egg-info/
+backend/.venv/
+backend/venv/
+backend/env/
+backend/*.sqlite3
+backend/*.db
+backend/media/uploads/
+backend/staticfiles/
+backend/.env
+backend/Lib/
+backend/include/
+backend/Scripts/
+
+# Frontend
+frontend/.DS_Store
+frontend/Thumbs.db
+
+# Secrets / local config
+.env
+.env.local
+*.pem
+*.key
+
+# Node
+node_modules/
+
+# OS / editor
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Logs
+*.log
+
+# Python
+*.pyc
+__pycache__/
+
+# Database
+*.sqlite3
+*.db
+
+# Axon Robot (external project)
+Axon-Robot-main/
+UCF_Crimes/
+CCTV-Exam -Monitor -Dataset/
+dataset/
+trained_models/
+professional_training/
+AL/
+
+# Backups
+_backups/
+
+# Temporary files
+*.tmp
+*.temp
+*_backup.html
+*_REPORT.md
+*_GUIDE.md
+*_STATUS.md
+FINAL_SUMMARY.md
+HEALTH_REPORT.md
+DESIGN_IMPROVEMENTS.md
