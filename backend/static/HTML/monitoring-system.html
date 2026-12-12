@@ -1049,12 +1049,32 @@
         let monitoringModal, monitoringCamera, monitoringModalTitle, alertsList, eventsList;
 
         // Initialize when DOM is ready
-        document.addEventListener('DOMContentLoaded', function() {
-            // Check authentication
+        document.addEventListener('DOMContentLoaded', async function() {
+            // Check authentication - verify token is valid
             const accessToken = localStorage.getItem('accessToken');
             const currentUser = localStorage.getItem('currentUser');
+
             if (!accessToken || !currentUser) {
-                // Redirect to login if not authenticated
+                window.location.href = 'login.html?next=monitoring-system.html';
+                return;
+            }
+
+            // Verify token is still valid by calling /api/auth/me/
+            try {
+                const response = await api.request('/auth/me/');
+                if (!response.ok) {
+                    // Token invalid - clear and redirect
+                    localStorage.removeItem('accessToken');
+                    localStorage.removeItem('refreshToken');
+                    localStorage.removeItem('currentUser');
+                    window.location.href = 'login.html?next=monitoring-system.html';
+                    return;
+                }
+            } catch (error) {
+                console.error('Auth check failed:', error);
+                localStorage.removeItem('accessToken');
+                localStorage.removeItem('refreshToken');
+                localStorage.removeItem('currentUser');
                 window.location.href = 'login.html?next=monitoring-system.html';
                 return;
             }
