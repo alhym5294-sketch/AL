@@ -141,6 +141,15 @@ class APIClient {
         localStorage.removeItem('accessToken');
         localStorage.removeItem('refreshToken');
         localStorage.removeItem('currentUser');
+
+        // Redirect to login page on refresh failure
+        if (typeof window !== 'undefined' && window.location) {
+            const currentPath = window.location.pathname;
+            if (!currentPath.includes('login.html')) {
+                window.location.href = 'login.html?next=' + encodeURIComponent(currentPath);
+            }
+        }
+
         return false;
     }
 
