@@ -1,98 +1,59 @@
-// Authentication check for protected pages
-// Must be loaded after api-client.js
-
-let authCheckInProgress = false;
-let authCheckAttempts = 0;
-const MAX_AUTH_CHECK_ATTEMPTS = 2;
-
-async function checkAuthentication() {
-    // Prevent multiple concurrent auth checks
-    if (authCheckInProgress) {
-        return false;
-    }
-    authCheckInProgress = true;
-
+// Authentication check for all protected pages
+async function checkAuth(requiredType = null) {
     const accessToken = localStorage.getItem('accessToken');
-    const currentUser = localStorage.getItem('currentUser');
 
-    if (!accessToken || !currentUser) {
-        authCheckInProgress = false;
-        redirectToLogin();
+    if (!accessToken) {
+        window.location.href = '../HTML/login.html';
         return false;
     }
 
-    // Verify token is still valid
     try {
-        const response = await window.api.request('/auth/me/');
-        if (response.ok) {
-            authCheckInProgress = false;
-            authCheckAttempts = 0; // Reset attempts on success
-            return true;
-        } else if (response.status === 401) {
-            // Token invalid - clear and redirect
-            authCheckInProgress = false;
-            clearAuthAndRedirect();
+        const user = await api.getCurrentUser();
+        if (!user) {
+            await api.logout();
+            window.location.href = '../HTML/login.html';
             return false;
-        } else {
-            // Other error - retry or proceed if this is a retry
-            authCheckAttempts++;
-            if (authCheckAttempts < MAX_AUTH_CHECK_ATTEMPTS) {
-                console.warn(`Auth check failed (attempt ${authCheckAttempts}), retrying...`);
-                setTimeout(() => {
-                    authCheckInProgress = false;
-                    checkAuthentication();
-                }, 1000);
-                return false;
-            } else {
-                // Too many failures - redirect
-                authCheckInProgress = false;
-                clearAuthAndRedirect();
-                return false;
-            }
         }
+
+        // Check if user type matches required type
+        if (requiredType && user.user_type !== requiredType && user.user_type !== 'admin') {
+            alert('ليس لديك صلاحية للوصول إلى هذه الصفحة');
+            window.location.href = '../HTML/login.html';
+            return false;
+        }
+
+        // Store current user
+        localStorage.setItem('currentUser', JSON.stringify(user));
+        return user;
     } catch (error) {
         console.error('Auth check failed:', error);
-        authCheckAttempts++;
-        if (authCheckAttempts < MAX_AUTH_CHECK_ATTEMPTS) {
-            console.warn(`Auth check error (attempt ${authCheckAttempts}), retrying...`);
-            setTimeout(() => {
-                authCheckInProgress = false;
-                checkAuthentication();
-            }, 1000);
-            return false;
-        } else {
-            // Too many failures - redirect
-            authCheckInProgress = false;
-            clearAuthAndRedirect();
-            return false;
-        }
+        await api.logout();
+        window.location.href = '../HTML/login.html';
+        return false;
     }
 }
 
-function clearAuthAndRedirect() {
-    localStorage.removeItem('accessToken');
-    localStorage.removeItem('refreshToken');
-    localStorage.removeItem('currentUser');
-    redirectToLogin();
-}
-
-function redirectToLogin() {
-    const currentPath = window.location.pathname;
-    const searchParams = new URLSearchParams(window.location.search);
-    const existingNext = searchParams.get('next');
-
-    // Only set next if not already set to avoid loops
-    if (!existingNext && !currentPath.includes('login.html')) {
-        window.location.href = 'login.html?next=' + encodeURIComponent(currentPath);
-    } else if (!currentPath.includes('login.html')) {
-        window.location.href = 'login.html';
+// Get current user from localStorage
+function getCurrentUser() {
+    const raw = localStorage.getItem('currentUser');
+    if (!raw) return null;
+    try {
+        return JSON.parse(raw);
+    } catch (e) {
+        return null;
     }
 }
 
-// Auto-check on page load with a small delay to allow the page to render first
-if (typeof window !== 'undefined' && window.api) {
-    // Delay auth check to prevent immediate redirect race conditions
-    setTimeout(() => {
-        checkAuthentication();
-    }, 500);
+// Logout function
+async function logout() {
+    await api.logout();
+    window.location.href = '../HTML/login.html';
 }
+
+// Run auth check on page load
+document.addEventListener('DOMContentLoaded', async function() {
+    const requiredType = document.body.getAttribute('data-required-type');
+    if (requiredType) {
+        await checkAuth(requiredType);
+    }
+});

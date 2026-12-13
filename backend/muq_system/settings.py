@@ -165,8 +165,8 @@ REST_FRAMEWORK = {
 }
 
 SIMPLE_JWT = {
-    'ACCESS_TOKEN_LIFETIME': timedelta(hours=int(os.environ.get('JWT_ACCESS_TOKEN_HOURS', '24'))),  # Extended to 24 hours
-    'REFRESH_TOKEN_LIFETIME': timedelta(days=int(os.environ.get('JWT_REFRESH_TOKEN_DAYS', '30'))),  # Extended to 30 days
+    'ACCESS_TOKEN_LIFETIME': timedelta(hours=int(os.environ.get('JWT_ACCESS_TOKEN_HOURS', '2'))),
+    'REFRESH_TOKEN_LIFETIME': timedelta(days=int(os.environ.get('JWT_REFRESH_TOKEN_DAYS', '7'))),
     'ROTATE_REFRESH_TOKENS': True,
     'BLACKLIST_AFTER_ROTATION': True,
     'ALGORITHM': 'HS256',
@@ -174,7 +174,6 @@ SIMPLE_JWT = {
     'AUTH_HEADER_TYPES': ('Bearer',),
     'USER_ID_FIELD': 'id',
     'USER_ID_CLAIM': 'user_id',
-    'AUTH_TOKEN_CLASSES': ('rest_framework_simplejwt.tokens.AccessToken',),
 }
 
 AUTH_PASSWORD_VALIDATORS = [
@@ -189,20 +188,11 @@ CORS_ALLOWED_ORIGINS = env_list('CORS_ALLOWED_ORIGINS')
 CORS_ALLOWED_ORIGIN_REGEXES = env_list('CORS_ALLOWED_ORIGIN_REGEXES')
 # Broad origins are permitted only in debug mode; deployments must list them.
 CORS_ALLOW_ALL_ORIGINS = DEBUG and env_bool('CORS_ALLOW_ALL_ORIGINS', False)
-CORS_ALLOW_CREDENTIALS = env_bool('CORS_ALLOW_CREDENTIALS', True)  # Enable credentials for JWT
+CORS_ALLOW_CREDENTIALS = env_bool('CORS_ALLOW_CREDENTIALS', False)
 
 # Add localhost origins for development
 if DEBUG:
     CORS_ALLOWED_ORIGINS.extend(['http://127.0.0.1:58272', 'http://localhost:58272'])
-else:
-    # For Railway/production, allow the Railway domain
-    if not CORS_ALLOWED_ORIGINS:
-        CORS_ALLOWED_ORIGINS = ['https://*.railway.app']
-    # Add Railway-specific origins if not already present
-    railway_origins = ['https://muqai.up.railway.app', 'https://*.railway.app']
-    for origin in railway_origins:
-        if origin not in CORS_ALLOWED_ORIGINS:
-            CORS_ALLOWED_ORIGINS.append(origin)
 
 # --- CSRF --------------------------------------------------------------------
 # Allow browser preview and localhost in development
@@ -213,11 +203,6 @@ if DEBUG:
     CSRF_COOKIE_SECURE = False
     SESSION_COOKIE_SECURE = False
 else:
-    # For Railway/production, add Railway domain to CSRF trusted origins
-    railway_origins = ['https://muqai.up.railway.app', 'https://*.railway.app']
-    for origin in railway_origins:
-        if origin not in CSRF_TRUSTED_ORIGINS:
-            CSRF_TRUSTED_ORIGINS.append(origin)
     CSRF_COOKIE_SECURE = True
     SESSION_COOKIE_SECURE = True
 
@@ -251,15 +236,3 @@ if not DEBUG:
 EMAIL_BACKEND = os.environ.get(
     'EMAIL_BACKEND', 'django.core.mail.backends.console.EmailBackend'
 )
-
-# --- Warm up monitoring models on startup (production) ----------------------
-# Preload YOLO models in background to avoid 502 timeouts on first predict request
-if not DEBUG:
-    import threading
-    def _warm_monitoring_models():
-        try:
-            from monitoring.pretrained_models import warm_models_async
-            warm_models_async()
-        except Exception:
-            pass  # Ignore errors during warmup
-    threading.Thread(target=_warm_monitoring_models, daemon=True).start()

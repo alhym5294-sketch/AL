@@ -9,7 +9,6 @@ class Department(models.Model):
     class Meta:
         verbose_name = 'قسم'
         verbose_name_plural = 'الأقسام'
-        ordering = ['-created_at']
 
     def __str__(self):
         return self.name
@@ -24,7 +23,6 @@ class Stage(models.Model):
     class Meta:
         verbose_name = 'مرحلة'
         verbose_name_plural = 'المراحل'
-        ordering = ['-created_at']
 
     def __str__(self):
         return f"{self.department.name} - {self.name}"
@@ -39,7 +37,6 @@ class Branch(models.Model):
     class Meta:
         verbose_name = 'شعبة'
         verbose_name_plural = 'الشعب'
-        ordering = ['-created_at']
 
     def __str__(self):
         return f"{self.stage.name} - {self.name}"

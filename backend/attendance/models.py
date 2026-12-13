@@ -76,7 +76,6 @@ class Schedule(models.Model):
     class Meta:
         verbose_name = 'جدول دراسي'
         verbose_name_plural = 'الجداول الدراسية'
-        ordering = ['-created_at']
         constraints = [
             models.UniqueConstraint(
                 fields=['day', 'time', 'teacher'], name='unique_teacher_slot'),
