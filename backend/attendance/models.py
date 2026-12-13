@@ -39,6 +39,7 @@ class Attendance(models.Model):
     class Meta:
         verbose_name = 'سجل حضور'
         verbose_name_plural = 'سجلات الحضور'
+        ordering = ['-date', '-time']
         constraints = [
             models.UniqueConstraint(
                 fields=['person', 'date', 'time'], name='unique_person_date_time'),
@@ -76,6 +77,7 @@ class Schedule(models.Model):
     class Meta:
         verbose_name = 'جدول دراسي'
         verbose_name_plural = 'الجداول الدراسية'
+        ordering = ['day', 'time']
         constraints = [
             models.UniqueConstraint(
                 fields=['day', 'time', 'teacher'], name='unique_teacher_slot'),
